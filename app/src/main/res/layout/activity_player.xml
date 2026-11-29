@@ -278,6 +278,8 @@
                 android:contentDescription="@string/geri_sar"
                 android:focusable="true"
                 android:gravity="center"
+                android:nextFocusLeft="@id/subtitleButton"
+                android:nextFocusRight="@id/playPauseButton"
                 android:text="@string/geri_sar_15_kisa"
                 android:textColor="@color/beyaz"
                 android:textSize="18sp"
@@ -290,6 +292,8 @@
                 android:layout_marginHorizontal="12dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:contentDescription="@string/oynat"
+                android:nextFocusLeft="@id/rewindButton"
+                android:nextFocusRight="@id/forwardButton"
                 android:src="@drawable/ic_play"
                 app:tint="@color/beyaz" />
 
@@ -302,6 +306,7 @@
                 android:contentDescription="@string/ileri_sar"
                 android:focusable="true"
                 android:gravity="center"
+                android:nextFocusLeft="@id/playPauseButton"
                 android:nextFocusRight="@id/subtitleButton"
                 android:text="@string/ileri_sar_15_kisa"
                 android:textColor="@color/beyaz"
@@ -316,6 +321,7 @@
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:contentDescription="@string/altyazi_dili"
                 android:nextFocusLeft="@id/forwardButton"
+                android:nextFocusRight="@id/rewindButton"
                 android:src="@drawable/ic_settings"
                 app:tint="@color/beyaz" />
         </LinearLayout>

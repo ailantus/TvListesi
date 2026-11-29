@@ -42,8 +42,8 @@ uygulamayı yeniden yayınlamanız gerekmez.
 
 ## İndir
 
-Hazır imzalı APK: [TvListesi 2.0.37 sürümü](https://github.com/ailantus/TvListesi/releases/latest)
-(`TvListesi-2.0.37.apk`, versionCode 48). Uygulama açılışta bu sürümü kontrol eder
+Hazır imzalı APK: [TvListesi 2.0.41 sürümü](https://github.com/ailantus/TvListesi/releases/latest)
+(`TvListesi-2.0.41.apk`, versionCode 52). Uygulama açılışta bu sürümü kontrol eder
 ve yeni sürüm varsa kurulumu teklif eder.
 
 ## Hızlı başlangıç
@@ -378,7 +378,7 @@ sürüm için uyarı bir kez gösterilir; **Sonra** seçilirse otomatik kontrol 
 bildirim çıkarmaz.
 
 Yeni sürüm yayınlamak için `ailantus/TvListesi` deposunda bir release oluşturun
-(etiket `v2.0.37` gibi `versionName` ile eşleşmelidir) ve imzalı APK'yı varlık
+(etiket `v2.0.41` gibi `versionName` ile eşleşmelidir) ve imzalı APK'yı varlık
 olarak ekleyin. Uygulama aynı etiketli sürümü tekrar indirmez; indirmeden önce
 etiketi kurulu sürümle karşılaştırır, gerekiyorsa APK'nın `versionCode`/
 `versionName` değerini okuyup imzasını doğrular. Telegram kanalından bulunan doğrudan `.apk` veya Google Drive
@@ -438,7 +438,7 @@ TvListesi/
 - Oynatıcıda kumanda ile önceki/sonraki kanal ve oynat/duraklat kullanılabilir; dokunmatik ekranda kanal değişimi sağa/sola kaydırmayla yapılır (bkz. "Oynatıcıda kaydırma hareketleri").
 - Oynatıcıda üst/alt çubuklar, sağdaki kanal paneli ve durum/gezinme çubukları **3 saniye** sonra kendiliğinden gizlenir; videoya dokunmak veya herhangi bir kumanda tuşuna basmak hepsini yeniden gösterir.
 - Gizleme sayacı yalnızca gerçek dokunma/tuş ile sıfırlanır; pencere odağı gibi sistem olayları gizlemeyi süresiz ertelemez. Arayüz gizliyken ilk dokunuş yalnızca arayüzü gösterir.
-- Kanal listesi (giriş) ekranındaki üst çubuk, arama alanı ve grup filtresi **her zaman görünür**; bu ekranda otomatik gizleme yoktur.
+- Kanal listesi (giriş) ekranındaki üst çubuk, arama alanı ve grup filtresi **her zaman görünür**; bu ekranda otomatik gizleme yoktur. Açılışta arama alanı odaklı gelmez, ilk kanal odaklanır.
 - **Harici oynatıcı** (VLC / MX Player) açıksa gizleme uygulanmaz; çünkü ekranda uygulamanın değil harici oynatıcının arayüzü görünür. Bu durumda Ayarlar'dan "Harici oynatıcıda aç" seçeneğini kapatın.
 - Uygulama sürümü **Ayarlar → Sunucu** iletişim kutusunun altında yazar (ör. `Sürüm: 1.9`).
 - İlk kez tam ekrana geçerken Android'in "Tam ekran" onayı bir kez çıkabilir; **Anladım** seçildikten sonra tekrar görünmez.
@@ -446,6 +446,9 @@ TvListesi/
 - Kanal tuşları: **CH+ / CH−** (bazı kumandalarda `Page Up` / `Page Down` veya medya ileri/geri) kanalı değiştirir; liste başa/sona gelince sarmalanır.
 - **Oynat/Duraklat** tuşu da çalışır; **OK / D-pad merkez** tuşu, bir düğme
   odaktayken o düğmeyi seçer, aksi halde izleme ekranında oynat/duraklat yapar.
+- Kumandayla **D-pad aşağı** alt çubuktaki −15 düğmesine, **yukarı** üst çubuktaki
+  geri düğmesine odaklanır; sağ/sol ile −15, oynat, +15 ve dil seçenekleri
+  arasında gezinilip OK ile çalıştırılır.
 
 Kurulum:
 

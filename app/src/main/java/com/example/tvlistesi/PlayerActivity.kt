@@ -768,10 +768,15 @@ class PlayerActivity : AppCompatActivity() {
         if (focusSubtitle) {
             // Alt çubuktan açıldığında seçim ekranı da ekranın altına yerleşir.
             dialog.window?.setGravity(Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL)
-            if (subtitleChoices.isNotEmpty()) {
-                b.subtitleGroup.getChildAt(0)?.requestFocus()
-            } else {
-                b.subtitleGroup.requestFocus()
+            // Pencere odak kazanmadan requestFocus etkisiz olabilir; bir sonraki
+            // mesaj döngüsünde ilk alt yazı seçeneğine odak ver.
+            b.root.post {
+                val target = if (subtitleChoices.isNotEmpty()) {
+                    b.subtitleGroup.getChildAt(0)
+                } else {
+                    null
+                }
+                (target ?: b.subtitleGroup).requestFocus()
             }
         }
     }
@@ -1570,6 +1575,21 @@ class PlayerActivity : AppCompatActivity() {
      */
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         if (event.action == KeyEvent.ACTION_DOWN) {
+            // Kumandayla ilk yukarı/aşağı basışında arayüze odak ver. Aksi halde
+            // odak kök görünümde kalır ve alt çubuk düğmeleri OK ile seçilemez.
+            val noControlFocus = !binding.topBar.hasFocus() &&
+                !binding.bottomBar.hasFocus() &&
+                !binding.channelPanel.hasFocus()
+            if (noControlFocus && event.keyCode == KeyEvent.KEYCODE_DPAD_DOWN) {
+                showControls()
+                binding.rewindButton.requestFocus()
+                return true
+            }
+            if (noControlFocus && event.keyCode == KeyEvent.KEYCODE_DPAD_UP) {
+                showControls()
+                binding.backButton.requestFocus()
+                return true
+            }
             // D-pad sağ/sol: kanal paneli kapalı ve odak bir düğmede değilse 15 sn sarar.
             // Arayüzü göstermeden çalışır; böylece art arda basmak tekrar tekrar atlar.
             if ((event.keyCode == KeyEvent.KEYCODE_DPAD_LEFT ||

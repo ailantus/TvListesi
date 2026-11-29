@@ -56,6 +56,7 @@ class MainActivity : AppCompatActivity() {
     private var selectedGroup: String? = null
     private var refreshing = false
     private var updateCheckRequested = false
+    private var firstFocusApplied = false
 
     /** Yazarken her harfte tüm listeyi filtrelememek için gecikmeli filtre. */
     private val filterRunnable = Runnable { applyFilter() }
@@ -87,6 +88,20 @@ class MainActivity : AppCompatActivity() {
 
     companion object {
         const val EXTRA_STREAM_ADDED = "streamAdded"
+    }
+
+    /** Açılışta arama kutusu odak almasın; ilk kanala odak verilir. */
+    private fun focusFirstChannelOnce() {
+        if (firstFocusApplied) return
+        binding.channelList.post {
+            if (firstFocusApplied) return@post
+            binding.searchInput.clearFocus()
+            val first = binding.channelList.getChildAt(0)
+            if (first != null) {
+                first.requestFocus()
+                firstFocusApplied = true
+            }
+        }
     }
 
     /** Uygulama simgesindeki kumanda kısayolunu PlayerActivity'ye yönlendirir. */
@@ -488,6 +503,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         adapter.submitList(filtered)
+        focusFirstChannelOnce()
 
         when {
             allChannels.isEmpty() -> showEmptyStateIfNeeded()
