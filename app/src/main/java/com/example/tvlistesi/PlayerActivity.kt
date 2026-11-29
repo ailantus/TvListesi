@@ -1603,10 +1603,19 @@ class PlayerActivity : AppCompatActivity() {
                     return true
                 }
 
+                KeyEvent.KEYCODE_DPAD_CENTER,
+                KeyEvent.KEYCODE_ENTER,
                 KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE,
                 KeyEvent.KEYCODE_HEADSETHOOK -> {
-                    togglePlayPause()
-                    return true
+                    // Odak bir düğmedeyse OK o düğmeyi çalıştırır; aksi halde
+                    // izleme ekranında oynat/duraklat yapar.
+                    if (!binding.topBar.hasFocus() &&
+                        !binding.bottomBar.hasFocus() &&
+                        !binding.channelPanel.hasFocus()
+                    ) {
+                        togglePlayPause()
+                        return true
+                    }
                 }
 
                 KeyEvent.KEYCODE_MEDIA_PLAY -> {

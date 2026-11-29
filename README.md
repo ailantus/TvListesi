@@ -42,8 +42,8 @@ uygulamayı yeniden yayınlamanız gerekmez.
 
 ## İndir
 
-Hazır imzalı APK: [TvListesi 2.0.36 sürümü](https://github.com/ailantus/TvListesi/releases/latest)
-(`TvListesi-2.0.36.apk`, versionCode 47). Uygulama açılışta bu sürümü kontrol eder
+Hazır imzalı APK: [TvListesi 2.0.37 sürümü](https://github.com/ailantus/TvListesi/releases/latest)
+(`TvListesi-2.0.37.apk`, versionCode 48). Uygulama açılışta bu sürümü kontrol eder
 ve yeni sürüm varsa kurulumu teklif eder.
 
 ## Hızlı başlangıç
@@ -378,7 +378,7 @@ sürüm için uyarı bir kez gösterilir; **Sonra** seçilirse otomatik kontrol 
 bildirim çıkarmaz.
 
 Yeni sürüm yayınlamak için `ailantus/TvListesi` deposunda bir release oluşturun
-(etiket `v2.0.36` gibi `versionName` ile eşleşmelidir) ve imzalı APK'yı varlık
+(etiket `v2.0.37` gibi `versionName` ile eşleşmelidir) ve imzalı APK'yı varlık
 olarak ekleyin. Uygulama aynı etiketli sürümü tekrar indirmez; indirmeden önce
 etiketi kurulu sürümle karşılaştırır, gerekiyorsa APK'nın `versionCode`/
 `versionName` değerini okuyup imzasını doğrular. Telegram kanalından bulunan doğrudan `.apk` veya Google Drive
@@ -444,7 +444,8 @@ TvListesi/
 - İlk kez tam ekrana geçerken Android'in "Tam ekran" onayı bir kez çıkabilir; **Anladım** seçildikten sonra tekrar görünmez.
 - Sağdaki kanal panelinde D-pad ile gezinilir; **OK** tuşu seçili kanalı açar.
 - Kanal tuşları: **CH+ / CH−** (bazı kumandalarda `Page Up` / `Page Down` veya medya ileri/geri) kanalı değiştirir; liste başa/sona gelince sarmalanır.
-- **Oynat/Duraklat** tuşu da çalışır.
+- **Oynat/Duraklat** tuşu da çalışır; **OK / D-pad merkez** tuşu, bir düğme
+  odaktayken o düğmeyi seçer, aksi halde izleme ekranında oynat/duraklat yapar.
 
 Kurulum:
 
