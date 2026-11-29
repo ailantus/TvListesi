@@ -710,9 +710,12 @@ class PlayerActivity : AppCompatActivity() {
         }
 
         fun apply(choice: TrackChoice) {
-            val builder = params.buildUpon()
+            // Her değişiklik güncel parametreler üzerine kurulur; önceki seçim kaybolmaz.
+            val builder = selector.parameters.buildUpon()
+            val prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             when (choice.type) {
                 C.TRACK_TYPE_AUDIO -> {
+                    val language = choice.group?.getTrackFormat(choice.index)?.language
                     if (choice.group == null) {
                         builder.clearOverridesOfType(C.TRACK_TYPE_AUDIO)
                     } else {
@@ -720,9 +723,13 @@ class PlayerActivity : AppCompatActivity() {
                             TrackSelectionOverride(choice.group.mediaTrackGroup, choice.index)
                         )
                     }
+                    prefs.edit()
+                        .putString(PREF_AUDIO_LANG, language?.takeIf { it != "und" } ?: "")
+                        .apply()
                 }
 
                 C.TRACK_TYPE_TEXT -> {
+                    val language = choice.group?.getTrackFormat(choice.index)?.language
                     builder.setTrackTypeDisabled(C.TRACK_TYPE_TEXT, choice.index == -2)
                     if (choice.group != null) {
                         builder.setOverrideForType(
@@ -731,6 +738,12 @@ class PlayerActivity : AppCompatActivity() {
                     } else if (choice.index != -2) {
                         builder.clearOverridesOfType(C.TRACK_TYPE_TEXT)
                     }
+                    val saved = when {
+                        choice.index == -2 -> "kapali"
+                        language.isNullOrBlank() || language == "und" -> ""
+                        else -> language
+                    }
+                    prefs.edit().putString(PREF_SUBTITLE_LANG, saved).apply()
                 }
             }
             selector.setParameters(builder)
@@ -761,6 +774,27 @@ class PlayerActivity : AppCompatActivity() {
                 b.subtitleGroup.requestFocus()
             }
         }
+    }
+
+    /**
+     * İlk açılışta ses Türkçe, alt yazı kapalı olur. Kullanıcı bir seçim
+     * yaptıysa kaydedilen dil tercihleri sonraki açılışlarda uygulanır.
+     */
+    @OptIn(UnstableApi::class)
+    private fun applyTrackPreferences(selector: DefaultTrackSelector) {
+        val prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val audio = prefs.getString(PREF_AUDIO_LANG, "tr") ?: "tr"
+        val subtitle = prefs.getString(PREF_SUBTITLE_LANG, "kapali") ?: "kapali"
+
+        val builder = selector.parameters.buildUpon()
+        if (audio.isNotBlank()) {
+            builder.setPreferredAudioLanguages(audio, "tr", "tur")
+        }
+        builder.setTrackTypeDisabled(C.TRACK_TYPE_TEXT, subtitle == "kapali")
+        if (subtitle != "kapali" && subtitle.isNotBlank()) {
+            builder.setPreferredTextLanguages(subtitle, "tr", "tur")
+        }
+        selector.setParameters(builder)
     }
 
     /** Alt çubuktaki düğmede seçili alt yazı dilini gösterir. */
@@ -1643,6 +1677,7 @@ class PlayerActivity : AppCompatActivity() {
 
         val selector = DefaultTrackSelector(this)
         trackSelector = selector
+        applyTrackPreferences(selector)
         val exoPlayer = ExoPlayer.Builder(this)
             .setTrackSelector(selector)
             .build()
@@ -1776,6 +1811,8 @@ class PlayerActivity : AppCompatActivity() {
         private const val PREFS_NAME = "tv_listesi_ayarlar"
         private const val PREF_POSITION_PREFIX = "konum:"
         private const val PREF_LAST_CHANNEL = "son_kanal"
+        private const val PREF_AUDIO_LANG = "ses_dili"
+        private const val PREF_SUBTITLE_LANG = "altyazi_dili"
         private const val CONTROLS_HIDE_DELAY = 3_000L
         private const val SEEK_STEP_MS = 15_000L
         private const val TIME_UPDATE_INTERVAL = 1_000L

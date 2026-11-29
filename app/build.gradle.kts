@@ -12,8 +12,8 @@ android {
         applicationId = "com.example.tvlistesi"
         minSdk = 21
         targetSdk = 34
-        versionCode = 46
-        versionName = "2.0.35"
+        versionCode = 47
+        versionName = "2.0.36"
 
         vectorDrawables {
             useSupportLibrary = true
