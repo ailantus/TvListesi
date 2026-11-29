@@ -302,10 +302,28 @@
                 android:contentDescription="@string/ileri_sar"
                 android:focusable="true"
                 android:gravity="center"
+                android:nextFocusRight="@id/subtitleButton"
                 android:text="@string/ileri_sar_15_kisa"
                 android:textColor="@color/beyaz"
                 android:textSize="18sp"
                 android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/subtitleButton"
+                android:layout_width="wrap_content"
+                android:layout_height="48dp"
+                android:layout_marginStart="12dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:clickable="true"
+                android:contentDescription="@string/altyazi_dili"
+                android:focusable="true"
+                android:gravity="center"
+                android:nextFocusLeft="@id/forwardButton"
+                android:paddingHorizontal="10dp"
+                android:text="@string/altyazi_kapali"
+                android:textColor="@color/beyaz"
+                android:textSize="13sp"
+                tools:text="Alt yazı: Kapalı" />
         </LinearLayout>
 
         <!-- Zaman çizgisi yalnızca ileri/geri sarılabilen yayınlarda görünür. -->

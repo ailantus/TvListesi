@@ -49,6 +49,8 @@
     <string name="dil_altyazi">Dil ve alt yazı</string>
     <string name="ses_dili">Ses dili</string>
     <string name="altyazi">Alt yazı</string>
+    <string name="altyazi_dili">Alt yazı dili</string>
+    <string name="altyazi_durumu">Alt yazı: %1$s</string>
     <string name="otomatik">Otomatik</string>
     <string name="altyazi_kapali">Kapalı</string>
     <string name="bilinmeyen_dil">Bilinmeyen dil</string>

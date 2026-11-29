@@ -42,8 +42,8 @@ uygulamayı yeniden yayınlamanız gerekmez.
 
 ## İndir
 
-Hazır imzalı APK: [TvListesi 2.0.32 sürümü](https://github.com/ailantus/TvListesi/releases/latest)
-(`TvListesi-2.0.32.apk`, versionCode 43). Uygulama açılışta bu sürümü kontrol eder
+Hazır imzalı APK: [TvListesi 2.0.33 sürümü](https://github.com/ailantus/TvListesi/releases/latest)
+(`TvListesi-2.0.33.apk`, versionCode 44). Uygulama açılışta bu sürümü kontrol eder
 ve yeni sürüm varsa kurulumu teklif eder.
 
 ## Hızlı başlangıç
@@ -335,6 +335,9 @@ ses ve alt yazı parçalarını listeler:
   gösterilir.
 - **Alt yazı:** `Kapalı`, `Otomatik` veya mevcut alt yazı dillerinden biri
   seçilebilir. Seçim yayın için anında uygulanır.
+- Alt çubuktaki **Alt yazı: …** düğmesi kumanda ile odaklanıp **OK** tuşuna
+  basıldığında aynı seçim ekranı ekranın altında açılır; seçenekler D-pad ile
+  gezilip OK ile onaylanır. Seçili dil düğmenin üzerinde gösterilir.
 
 Seçimler oynatıcı yeniden açıldığında sıfırlanır; her yayının kendi parçaları
 yeniden okunur.
@@ -373,7 +376,7 @@ sürüm için uyarı bir kez gösterilir; **Sonra** seçilirse otomatik kontrol 
 bildirim çıkarmaz.
 
 Yeni sürüm yayınlamak için `ailantus/TvListesi` deposunda bir release oluşturun
-(etiket `v2.0.32` gibi `versionName` ile eşleşmelidir) ve imzalı APK'yı varlık
+(etiket `v2.0.33` gibi `versionName` ile eşleşmelidir) ve imzalı APK'yı varlık
 olarak ekleyin. Uygulama aynı etiketli sürümü tekrar indirmez; indirmeden önce
 etiketi kurulu sürümle karşılaştırır, gerekiyorsa APK'nın `versionCode`/
 `versionName` değerini okuyup imzasını doğrular. Telegram kanalından bulunan doğrudan `.apk` veya Google Drive

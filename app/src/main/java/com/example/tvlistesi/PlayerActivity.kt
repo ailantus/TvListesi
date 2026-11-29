@@ -12,6 +12,7 @@ import android.os.SystemClock
 import android.media.AudioManager
 import android.provider.Settings
 import android.view.GestureDetector
+import android.view.Gravity
 import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
@@ -151,6 +152,7 @@ class PlayerActivity : AppCompatActivity() {
             if (playbackState == Player.STATE_READY) {
                 hideError()
                 restorePlaybackPosition()
+                updateSubtitleButton()
             }
             updateSeekControls()
         }
@@ -226,6 +228,10 @@ class PlayerActivity : AppCompatActivity() {
         binding.rotateButton.setOnClickListener { toggleOrientation() }
         binding.sizeButton.setOnClickListener { cycleScreenMode() }
         binding.trackButton.setOnClickListener { showTrackSelectionDialog() }
+        binding.subtitleButton.setOnClickListener {
+            showControls()
+            showTrackSelectionDialog(focusSubtitle = true)
+        }
         binding.castButton.setOnClickListener { showCastDialog() }
         binding.mirrorButton.setOnClickListener {
             // Bağlantı sürerken başka kanal seçilirse aynı TV'ye doğrudan gönder.
@@ -626,7 +632,7 @@ class PlayerActivity : AppCompatActivity() {
 
     /** Yayında bulunan ses ve altyazı parçalarından birini seçmenizi sağlar. */
     @OptIn(UnstableApi::class)
-    private fun showTrackSelectionDialog() {
+    private fun showTrackSelectionDialog(focusSubtitle: Boolean = false) {
         val activePlayer = player
         val selector = trackSelector
         if (activePlayer == null || selector == null) {
@@ -728,6 +734,7 @@ class PlayerActivity : AppCompatActivity() {
                 }
             }
             selector.setParameters(builder)
+            updateSubtitleButton()
         }
 
         fun applyChecked(group: RadioGroup) {
@@ -739,11 +746,34 @@ class PlayerActivity : AppCompatActivity() {
         b.audioGroup.setOnCheckedChangeListener { _, _ -> applyChecked(b.audioGroup) }
         b.subtitleGroup.setOnCheckedChangeListener { _, _ -> applyChecked(b.subtitleGroup) }
 
-        MaterialAlertDialogBuilder(this)
+        val dialog = MaterialAlertDialogBuilder(this)
             .setTitle(R.string.dil_altyazi)
             .setView(b.root)
             .setPositiveButton(android.R.string.ok, null)
             .show()
+
+        if (focusSubtitle) {
+            // Alt çubuktan açıldığında seçim ekranı da ekranın altına yerleşir.
+            dialog.window?.setGravity(Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL)
+            if (subtitleChoices.isNotEmpty()) {
+                b.subtitleGroup.getChildAt(0)?.requestFocus()
+            } else {
+                b.subtitleGroup.requestFocus()
+            }
+        }
+    }
+
+    /** Alt çubuktaki düğmede seçili alt yazı dilini gösterir. */
+    private fun updateSubtitleButton() {
+        val selected = player?.currentTracks?.groups?.firstOrNull { group ->
+            group.type == C.TRACK_TYPE_TEXT &&
+                (0 until group.length).any { group.isTrackSelected(it) }
+        }?.let { group ->
+            (0 until group.length).firstOrNull { group.isTrackSelected(it) }
+                ?.let { group.getTrackFormat(it) }
+        }
+        val label = selected?.let(::trackLabel) ?: getString(R.string.altyazi_kapali)
+        binding.subtitleButton.text = getString(R.string.altyazi_durumu, label)
     }
 
     private fun trackLabel(format: Format): String {
@@ -847,6 +877,11 @@ class PlayerActivity : AppCompatActivity() {
     /** Kullanıcı işlem yapmazsa tüm arayüzü (panel ve sistem çubukları dahil) gizler. */
     private fun hideControls() {
         if (!controlsVisible) return
+        // Kumanda ile bir düğme odaktayken arayüzü gizleme; gezinme kesilmesin.
+        if (binding.topBar.findFocus() != null || binding.bottomBar.findFocus() != null) {
+            handler.postDelayed(hideControlsRunnable, CONTROLS_HIDE_DELAY)
+            return
+        }
         controlsVisible = false
         hiddenAt = SystemClock.uptimeMillis()
         handler.removeCallbacks(updateTimeRunnable)
