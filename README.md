@@ -42,8 +42,8 @@ uygulamayı yeniden yayınlamanız gerekmez.
 
 ## İndir
 
-Hazır imzalı APK: [TvListesi 2.0.31 sürümü](https://github.com/ailantus/TvListesi/releases/latest)
-(`TvListesi-2.0.31.apk`, versionCode 42). Uygulama açılışta bu sürümü kontrol eder
+Hazır imzalı APK: [TvListesi 2.0.32 sürümü](https://github.com/ailantus/TvListesi/releases/latest)
+(`TvListesi-2.0.32.apk`, versionCode 43). Uygulama açılışta bu sürümü kontrol eder
 ve yeni sürüm varsa kurulumu teklif eder.
 
 ## Hızlı başlangıç
@@ -325,6 +325,26 @@ tuşları 15 saniyelik adımlarla aynı çizgiyi kaydırır. Atlama düğmeleri 
 yayında görünür; sarma desteklenmeyen yayınlarda bastığınızda uyarı gösterilir. Zaman çizgisi yalnızca
 ileri/geri sarılabilen yayınlarda görünür.
 
+## Ses dili, alt yazı ve kaldığı yerden devam
+
+Oynatıcı üst çubuğundaki **altyazı simgesi** (Dil ve alt yazı) yayında bulunan
+ses ve alt yazı parçalarını listeler:
+
+- **Ses dili:** `Otomatik` veya yayında mevcutsa Türkçe/İngilizce gibi diller
+  arasından seçim yapılır. Parça adı ve kanal sayısı (ör. `Türkçe · 2 ch`)
+  gösterilir.
+- **Alt yazı:** `Kapalı`, `Otomatik` veya mevcut alt yazı dillerinden biri
+  seçilebilir. Seçim yayın için anında uygulanır.
+
+Seçimler oynatıcı yeniden açıldığında sıfırlanır; her yayının kendi parçaları
+yeniden okunur.
+
+İleri/geri sarılabilen yayınlarda **son izleme konumu kanal başına kaydedilir**.
+Uygulama kapanıp yeniden açıldığında aynı kanal ve kaldığınız dakika otomatik
+olarak devam eder. Canlı yayınlarda (sarılabilir olmayan akışlarda) konum
+kaydedilmez, yayın baştan açılır. Konum sıfırlamak için ilgili kanalı başa
+sarmanız yeterlidir.
+
 ## Telegram kanalından liste bulma
 
 **⋮ → Telegram'dan liste bul** ekranında adres kutusu görünür ve varsayılan olarak
@@ -353,7 +373,7 @@ sürüm için uyarı bir kez gösterilir; **Sonra** seçilirse otomatik kontrol 
 bildirim çıkarmaz.
 
 Yeni sürüm yayınlamak için `ailantus/TvListesi` deposunda bir release oluşturun
-(etiket `v2.0.31` gibi `versionName` ile eşleşmelidir) ve imzalı APK'yı varlık
+(etiket `v2.0.32` gibi `versionName` ile eşleşmelidir) ve imzalı APK'yı varlık
 olarak ekleyin. Uygulama aynı etiketli sürümü tekrar indirmez; indirmeden önce
 etiketi kurulu sürümle karşılaştırır, gerekiyorsa APK'nın `versionCode`/
 `versionName` değerini okuyup imzasını doğrular. Telegram kanalından bulunan doğrudan `.apk` veya Google Drive

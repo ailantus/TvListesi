@@ -14,18 +14,22 @@ import android.provider.Settings
 import android.view.GestureDetector
 import android.view.KeyEvent
 import android.view.MotionEvent
+import android.view.View
 import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.EditText
 import android.text.InputFilter
 import android.widget.FrameLayout
+import android.widget.RadioButton
+import android.widget.RadioGroup
 import android.widget.SeekBar
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.annotation.OptIn
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -37,11 +41,15 @@ import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
+import androidx.media3.common.Format
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.Timeline
+import androidx.media3.common.Tracks
+import androidx.media3.common.TrackSelectionOverride
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.tvlistesi.cast.CastAction
@@ -57,6 +65,7 @@ import com.example.tvlistesi.data.PlaylistRepository
 import com.example.tvlistesi.databinding.ActivityPlayerBinding
 import com.example.tvlistesi.databinding.DialogCastRemoteBinding
 import com.example.tvlistesi.databinding.DialogDlnaDevicesBinding
+import com.example.tvlistesi.databinding.DialogTrackSelectionBinding
 import com.example.tvlistesi.dlna.DlnaClient
 import com.example.tvlistesi.dlna.DlnaDiscovery
 import com.example.tvlistesi.ui.DlnaAddressDialog
@@ -75,7 +84,14 @@ class PlayerActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityPlayerBinding
     private var player: ExoPlayer? = null
+    private var trackSelector: DefaultTrackSelector? = null
     private var currentIndex = 0
+    private var currentChannelUrl: String? = null
+    private var pendingResumePosition = 0L
+    private var startedFromSavedState = false
+    private var hadExplicitIndex = false
+
+    private data class TrackChoice(val type: Int, val group: Tracks.Group?, val index: Int)
 
     private var externalUrl: String? = null
     private var externalTitle: String? = null
@@ -132,7 +148,10 @@ class PlayerActivity : AppCompatActivity() {
 
         override fun onPlaybackStateChanged(playbackState: Int) {
             binding.buffering.isVisible = playbackState == Player.STATE_BUFFERING
-            if (playbackState == Player.STATE_READY) hideError()
+            if (playbackState == Player.STATE_READY) {
+                hideError()
+                restorePlaybackPosition()
+            }
             updateSeekControls()
         }
 
@@ -165,6 +184,8 @@ class PlayerActivity : AppCompatActivity() {
         }
         setupInsets()
 
+        startedFromSavedState = savedInstanceState != null
+        hadExplicitIndex = intent.hasExtra(EXTRA_INDEX)
         currentIndex = savedInstanceState?.getInt(EXTRA_INDEX)
             ?: intent.getIntExtra(EXTRA_INDEX, 0)
 
@@ -204,6 +225,7 @@ class PlayerActivity : AppCompatActivity() {
         binding.backButton.setOnClickListener { finish() }
         binding.rotateButton.setOnClickListener { toggleOrientation() }
         binding.sizeButton.setOnClickListener { cycleScreenMode() }
+        binding.trackButton.setOnClickListener { showTrackSelectionDialog() }
         binding.castButton.setOnClickListener { showCastDialog() }
         binding.mirrorButton.setOnClickListener {
             // Bağlantı sürerken başka kanal seçilirse aynı TV'ye doğrudan gönder.
@@ -599,6 +621,149 @@ class PlayerActivity : AppCompatActivity() {
             else -> R.string.goruntu_sigdir
         }
     )
+
+    // -------------------------------------------------------- ses / altyazı
+
+    /** Yayında bulunan ses ve altyazı parçalarından birini seçmenizi sağlar. */
+    @OptIn(UnstableApi::class)
+    private fun showTrackSelectionDialog() {
+        val activePlayer = player
+        val selector = trackSelector
+        if (activePlayer == null || selector == null) {
+            Toast.makeText(this, R.string.track_yok, Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        val audioChoices = mutableListOf<TrackChoice>()
+        val subtitleChoices = mutableListOf<TrackChoice>()
+        activePlayer.currentTracks.groups.forEach { group ->
+            for (i in 0 until group.length) {
+                when (group.type) {
+                    C.TRACK_TYPE_AUDIO ->
+                        audioChoices.add(TrackChoice(C.TRACK_TYPE_AUDIO, group, i))
+                    C.TRACK_TYPE_TEXT ->
+                        subtitleChoices.add(TrackChoice(C.TRACK_TYPE_TEXT, group, i))
+                }
+            }
+        }
+        if (audioChoices.isEmpty() && subtitleChoices.isEmpty()) {
+            Toast.makeText(this, R.string.track_yok, Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        val b = DialogTrackSelectionBinding.inflate(layoutInflater)
+        val params = selector.parameters
+
+        fun addRadio(container: RadioGroup, label: String, choice: TrackChoice, checked: Boolean) {
+            container.addView(RadioButton(this).apply {
+                id = View.generateViewId()
+                text = label
+                isChecked = checked
+                tag = choice
+                setTextColor(ContextCompat.getColor(this@PlayerActivity, R.color.beyaz))
+            })
+        }
+
+        val audioAuto = params.overrides.keys.none { it.type == C.TRACK_TYPE_AUDIO }
+        addRadio(
+            b.audioGroup, getString(R.string.otomatik),
+            TrackChoice(C.TRACK_TYPE_AUDIO, null, -1), audioAuto
+        )
+        audioChoices.forEach { choice ->
+            val group = choice.group ?: return@forEach
+            addRadio(
+                b.audioGroup, trackLabel(group.getTrackFormat(choice.index)), choice,
+                group.isTrackSelected(choice.index)
+            )
+        }
+        if (audioChoices.isEmpty()) {
+            b.audioTitle.isVisible = false
+            b.audioGroup.isVisible = false
+        }
+
+        val textDisabled = params.disabledTrackTypes.contains(C.TRACK_TYPE_TEXT)
+        val textAuto = !textDisabled && params.overrides.keys.none { it.type == C.TRACK_TYPE_TEXT }
+        addRadio(
+            b.subtitleGroup, getString(R.string.altyazi_kapali),
+            TrackChoice(C.TRACK_TYPE_TEXT, null, -2), textDisabled
+        )
+        addRadio(
+            b.subtitleGroup, getString(R.string.otomatik),
+            TrackChoice(C.TRACK_TYPE_TEXT, null, -1), textAuto
+        )
+        subtitleChoices.forEach { choice ->
+            val group = choice.group ?: return@forEach
+            addRadio(
+                b.subtitleGroup, trackLabel(group.getTrackFormat(choice.index)), choice,
+                group.isTrackSelected(choice.index)
+            )
+        }
+        if (subtitleChoices.isEmpty()) {
+            b.subtitleTitle.isVisible = false
+            b.subtitleGroup.isVisible = false
+        }
+
+        fun apply(choice: TrackChoice) {
+            val builder = params.buildUpon()
+            when (choice.type) {
+                C.TRACK_TYPE_AUDIO -> {
+                    if (choice.group == null) {
+                        builder.clearOverridesOfType(C.TRACK_TYPE_AUDIO)
+                    } else {
+                        builder.setOverrideForType(
+                            TrackSelectionOverride(choice.group.mediaTrackGroup, choice.index)
+                        )
+                    }
+                }
+
+                C.TRACK_TYPE_TEXT -> {
+                    builder.setTrackTypeDisabled(C.TRACK_TYPE_TEXT, choice.index == -2)
+                    if (choice.group != null) {
+                        builder.setOverrideForType(
+                            TrackSelectionOverride(choice.group.mediaTrackGroup, choice.index)
+                        )
+                    } else if (choice.index != -2) {
+                        builder.clearOverridesOfType(C.TRACK_TYPE_TEXT)
+                    }
+                }
+            }
+            selector.setParameters(builder)
+        }
+
+        fun applyChecked(group: RadioGroup) {
+            val id = group.checkedRadioButtonId
+            if (id == View.NO_ID) return
+            (group.findViewById<RadioButton>(id).tag as? TrackChoice)?.let(::apply)
+        }
+
+        b.audioGroup.setOnCheckedChangeListener { _, _ -> applyChecked(b.audioGroup) }
+        b.subtitleGroup.setOnCheckedChangeListener { _, _ -> applyChecked(b.subtitleGroup) }
+
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.dil_altyazi)
+            .setView(b.root)
+            .setPositiveButton(android.R.string.ok, null)
+            .show()
+    }
+
+    private fun trackLabel(format: Format): String {
+        val raw = format.language
+        val name = if (raw.isNullOrBlank() || raw == "und") {
+            getString(R.string.bilinmeyen_dil)
+        } else {
+            val display = Locale(raw).getDisplayName(Locale.getDefault())
+            if (display.equals(raw, ignoreCase = true)) {
+                raw.uppercase(Locale.getDefault())
+            } else {
+                display.replaceFirstChar { it.uppercase(Locale.getDefault()) }
+            }
+        }
+        val details = buildList {
+            format.label?.takeIf { it.isNotBlank() }?.let { add(it) }
+            if (format.channelCount > 0) add("${format.channelCount} ch")
+        }.joinToString(" · ")
+        return if (details.isBlank()) name else "$name · $details"
+    }
 
     // ------------------------------------------------------------ kanal paneli
 
@@ -1441,7 +1606,12 @@ class PlayerActivity : AppCompatActivity() {
     private fun initializePlayer() {
         if (player != null) return
 
-        val exoPlayer = ExoPlayer.Builder(this).build().apply {
+        val selector = DefaultTrackSelector(this)
+        trackSelector = selector
+        val exoPlayer = ExoPlayer.Builder(this)
+            .setTrackSelector(selector)
+            .build()
+            .apply {
             setAudioAttributes(
                 AudioAttributes.Builder()
                     .setUsage(C.USAGE_MEDIA)
@@ -1455,14 +1625,49 @@ class PlayerActivity : AppCompatActivity() {
         binding.playerView.player = exoPlayer
         player = exoPlayer
         refreshChannelList()
+
+        // Uygulama tamamen kapanıp yeniden açıldığında son izlenen kanalı aç.
+        if (!startedFromSavedState && !hadExplicitIndex && externalChannel() == null) {
+            val lastUrl = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                .getString(PREF_LAST_CHANNEL, null)
+            if (!lastUrl.isNullOrBlank()) {
+                val index = PlaylistRepository.channels.indexOfFirst { it.url == lastUrl }
+                if (index >= 0) currentIndex = index
+            }
+        }
         play(currentIndex)
     }
 
     private fun releasePlayer() {
+        savePlaybackPosition()
         binding.playerView.player = null
         player?.release()
         player = null
+        trackSelector = null
         binding.buffering.isVisible = false
+    }
+
+    /** Kanal başına son izleme konumunu saklar; uygulama yeniden açılınca kullanılır. */
+    private fun savePlaybackPosition() {
+        val url = currentChannelUrl ?: return
+        val position = player?.currentPosition ?: return
+        if (position <= 0L) return
+        getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .putLong("${PREF_POSITION_PREFIX}$url", position)
+            .apply()
+    }
+
+    /** Yeni kanal hazır olduğunda kaydedilmiş konuma sarar. */
+    private fun restorePlaybackPosition() {
+        val position = pendingResumePosition
+        pendingResumePosition = 0L
+        val exoPlayer = player ?: return
+        if (position <= 0L || !exoPlayer.isCurrentMediaItemSeekable) return
+        val duration = exoPlayer.duration
+        if (duration != C.TIME_UNSET && position >= duration - 1_000L) return
+        exoPlayer.seekTo(position)
+        updateSeekTime()
     }
 
     private fun play(targetIndex: Int) {
@@ -1499,6 +1704,16 @@ class PlayerActivity : AppCompatActivity() {
         mime?.takeIf { it.isNotBlank() && !it.contains('*') }
             ?.let { itemBuilder.setMimeType(it) }
 
+        // Kanal değişince önceki konumu kaydet, yeni kanalın kaldığı yerini al.
+        savePlaybackPosition()
+        pendingResumePosition = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getLong("$PREF_POSITION_PREFIX${channel.url}", 0L)
+        currentChannelUrl = channel.url
+        getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .putString(PREF_LAST_CHANNEL, channel.url)
+            .apply()
+
         seeking = false
         exoPlayer.setMediaItem(itemBuilder.build())
         updateSeekControls()
@@ -1523,6 +1738,9 @@ class PlayerActivity : AppCompatActivity() {
         private const val EXTRA_TITLE = "dlna_basligi"
         private const val EXTRA_MIME = "dlna_turu"
         private const val EXTRA_HIDE_LIST = "liste_gizli"
+        private const val PREFS_NAME = "tv_listesi_ayarlar"
+        private const val PREF_POSITION_PREFIX = "konum:"
+        private const val PREF_LAST_CHANNEL = "son_kanal"
         private const val CONTROLS_HIDE_DELAY = 3_000L
         private const val SEEK_STEP_MS = 15_000L
         private const val TIME_UPDATE_INTERVAL = 1_000L

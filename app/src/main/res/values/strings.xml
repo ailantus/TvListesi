@@ -46,6 +46,13 @@
     <string name="zaman_cizgisi">Zaman çizgisi</string>
     <string name="ekrani_dondur">Ekranı döndür</string>
     <string name="ekran_boyutu">Ekran boyutu</string>
+    <string name="dil_altyazi">Dil ve alt yazı</string>
+    <string name="ses_dili">Ses dili</string>
+    <string name="altyazi">Alt yazı</string>
+    <string name="otomatik">Otomatik</string>
+    <string name="altyazi_kapali">Kapalı</string>
+    <string name="bilinmeyen_dil">Bilinmeyen dil</string>
+    <string name="track_yok">Bu yayında seçilebilecek ses veya alt yazı yok.</string>
     <string name="goruntu_modu">Görüntü modu: %1$s</string>
     <string name="kanallar">Kanallar</string>
     <string name="kanal_adi">Kanal %1$d</string>

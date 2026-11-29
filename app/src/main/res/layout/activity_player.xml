@@ -213,6 +213,16 @@
             app:tint="@color/beyaz" />
 
         <ImageButton
+            android:id="@+id/trackButton"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="4dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/dil_altyazi"
+            android:src="@drawable/ic_subtitles"
+            app:tint="@color/beyaz" />
+
+        <ImageButton
             android:id="@+id/sizeButton"
             android:layout_width="48dp"
             android:layout_height="48dp"
