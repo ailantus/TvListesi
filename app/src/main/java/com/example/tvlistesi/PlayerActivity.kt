@@ -773,7 +773,7 @@ class PlayerActivity : AppCompatActivity() {
                 ?.let { group.getTrackFormat(it) }
         }
         val label = selected?.let(::trackLabel) ?: getString(R.string.altyazi_kapali)
-        binding.subtitleButton.text = getString(R.string.altyazi_durumu, label)
+        binding.subtitleButton.contentDescription = getString(R.string.altyazi_durumu, label)
     }
 
     private fun trackLabel(format: Format): String {

@@ -308,22 +308,16 @@
                 android:textSize="18sp"
                 android:textStyle="bold" />
 
-            <TextView
+            <ImageButton
                 android:id="@+id/subtitleButton"
-                android:layout_width="wrap_content"
+                android:layout_width="48dp"
                 android:layout_height="48dp"
                 android:layout_marginStart="12dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
-                android:clickable="true"
                 android:contentDescription="@string/altyazi_dili"
-                android:focusable="true"
-                android:gravity="center"
                 android:nextFocusLeft="@id/forwardButton"
-                android:paddingHorizontal="10dp"
-                android:text="@string/altyazi_kapali"
-                android:textColor="@color/beyaz"
-                android:textSize="13sp"
-                tools:text="Alt yazı: Kapalı" />
+                android:src="@drawable/ic_subtitles"
+                app:tint="@color/beyaz" />
         </LinearLayout>
 
         <!-- Zaman çizgisi yalnızca ileri/geri sarılabilen yayınlarda görünür. -->
