@@ -316,7 +316,7 @@
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:contentDescription="@string/altyazi_dili"
                 android:nextFocusLeft="@id/forwardButton"
-                android:src="@drawable/ic_subtitles"
+                android:src="@drawable/ic_settings"
                 app:tint="@color/beyaz" />
         </LinearLayout>
 
