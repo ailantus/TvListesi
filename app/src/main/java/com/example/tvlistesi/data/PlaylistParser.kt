@@ -62,11 +62,24 @@ object PlaylistParser {
     /** `ha.vixolity.com/vs/tt.../` gibi uzantısız HLS film adresleri. */
     private val extensionlessHlsRegex = Regex("""/vs/tt\d+""", RegexOption.IGNORE_CASE)
 
-    /** HLS yayını olduğu bilinen adresler (uzantısız olanlar dahil). */
+    /** Liste Sunucu / Vavoo proxy adresi: `http://<ip>:<port>/vavoo?channel=<id>`. */
+    fun isVavooProxyAddress(url: String): Boolean {
+        val path = runCatching { URL(url).path }.getOrDefault(url)
+        return path.equals("/vavoo", ignoreCase = true) ||
+            path.endsWith("/vavoo", ignoreCase = true) ||
+            path.startsWith("/vavoo/", ignoreCase = true)
+    }
+
+    /**
+     * HLS yayını olduğu bilinen adresler (uzantısız olanlar dahil).
+     * `master.txt`, `index.txt` gibi `.txt` uzantılı HLS listeleri de kabul edilir;
+     * CDN'ler hazır playlist'i bazen metin dosyası olarak sunar.
+     */
     fun isHlsAddress(url: String): Boolean =
         url.contains(".m3u8", ignoreCase = true) ||
             url.contains("/hls/", ignoreCase = true) ||
             url.contains("mpegurl", ignoreCase = true) ||
+            url.substringBefore('?').substringBefore('#').endsWith(".txt", ignoreCase = true) ||
             extensionlessHlsRegex.containsMatchIn(url)
 
     /**
@@ -74,6 +87,7 @@ object PlaylistParser {
      * desteklemediği uzantılarda null döner; oynatıcı içeriği kendi sınar.
      */
     fun mediaMimeType(url: String): String? {
+        if (isVavooProxyAddress(url)) return MimeTypes.APPLICATION_M3U8
         if (isHlsAddress(url)) return MimeTypes.APPLICATION_M3U8
         val address = url.substringBefore('?').substringBefore('#')
         if (address.endsWith(".mpd", ignoreCase = true) ||
@@ -103,6 +117,7 @@ object PlaylistParser {
         val isDirect = directStreamRegex.containsMatchIn(address) ||
             isHlsAddress(address) ||
             path.contains("/live/", ignoreCase = true) ||
+            isVavooProxyAddress(address) ||
             directPathRegex.containsMatchIn(path)
         if (!isDirect) return null
 

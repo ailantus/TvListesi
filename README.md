@@ -42,8 +42,8 @@ uygulamayı yeniden yayınlamanız gerekmez.
 
 ## İndir
 
-Hazır imzalı APK: [TvListesi 2.0.41 sürümü](https://github.com/ailantus/TvListesi/releases/latest)
-(`TvListesi-2.0.41.apk`, versionCode 52). Uygulama açılışta bu sürümü kontrol eder
+Hazır imzalı APK: [TvListesi 2.0.42 sürümü](https://github.com/ailantus/TvListesi/releases/latest)
+(`TvListesi-2.0.42.apk`, versionCode 53). Uygulama açılışta bu sürümü kontrol eder
 ve yeni sürüm varsa kurulumu teklif eder.
 
 ## Hızlı başlangıç
@@ -200,6 +200,8 @@ tek kanal olarak dahili oynatıcıda açılır; kanal listesini değiştirmeniz 
 Aynı adresi **Sunucu adresi** alanına girerseniz de tek kanallık liste olarak
 yüklenir. Telegram veya tarayıcıda `.m3u8` bağlantısına dokunduğunuzda da
 TvListesi oynatıcı olarak açılır (uygulama seçiminde **TvListesi**'ni seçin).
+`.txt` uzantısıyla sunulan HLS listeleri (`master.txt`, `index.txt` gibi CDN
+adresleri) de aynı şekilde açılır; adres HLS olarak çözümlenir.
 Telegram'dan açılan veya **Yayın adresi aç** ile girilen `.m3u8` bağlantısı hiç
 değiştirilmeden, olduğu gibi kanal listesine eklenir. Sunucu adresi değişmez;
 bağlantı doğrudan yayın linki olarak saklanır. Oynatıcıdaki kanal listesi paneli ve
@@ -378,7 +380,7 @@ sürüm için uyarı bir kez gösterilir; **Sonra** seçilirse otomatik kontrol 
 bildirim çıkarmaz.
 
 Yeni sürüm yayınlamak için `ailantus/TvListesi` deposunda bir release oluşturun
-(etiket `v2.0.41` gibi `versionName` ile eşleşmelidir) ve imzalı APK'yı varlık
+(etiket `v2.0.42` gibi `versionName` ile eşleşmelidir) ve imzalı APK'yı varlık
 olarak ekleyin. Uygulama aynı etiketli sürümü tekrar indirmez; indirmeden önce
 etiketi kurulu sürümle karşılaştırır, gerekiyorsa APK'nın `versionCode`/
 `versionName` değerini okuyup imzasını doğrular. Telegram kanalından bulunan doğrudan `.apk` veya Google Drive

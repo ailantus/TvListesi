@@ -143,6 +143,20 @@ class PlaylistParserTest {
     }
 
     @Test
+    fun `txt uzantili HLS master listesi tek kanal olarak acilir`() {
+        val url = "https://srv12.cdnimages820.cyou/hls/film-tt27419420mp4-Plw6BWokdrm.mp4/txt/master.txt?s=AX6z"
+
+        assertTrue(PlaylistParser.isHlsAddress(url))
+        assertEquals(
+            "application/x-mpegURL",
+            PlaylistParser.mediaMimeType(url)
+        )
+        val channel = PlaylistParser.directChannel(url)
+        assertEquals(url, channel?.url)
+        assertEquals("HLS", channel?.group)
+    }
+
+    @Test
     fun `medya MIME tipleri uzantiya gore cikarilir`() {
         assertEquals(
             "application/x-mpegURL",

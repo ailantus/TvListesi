@@ -42,6 +42,7 @@ import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
+import androidx.media3.common.MimeTypes
 import androidx.media3.common.Format
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
@@ -49,6 +50,8 @@ import androidx.media3.common.Timeline
 import androidx.media3.common.Tracks
 import androidx.media3.common.TrackSelectionOverride
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.datasource.DefaultHttpDataSource
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
 import androidx.media3.ui.AspectRatioFrameLayout
@@ -89,6 +92,8 @@ class PlayerActivity : AppCompatActivity() {
     private var currentIndex = 0
     private var currentChannelUrl: String? = null
     private var pendingResumePosition = 0L
+    private var currentMime: String? = null
+    private var hlsRetryDone = false
     private var startedFromSavedState = false
     private var hadExplicitIndex = false
 
@@ -140,6 +145,13 @@ class PlayerActivity : AppCompatActivity() {
     private val playerListener = object : Player.Listener {
         override fun onPlayerError(error: PlaybackException) {
             binding.buffering.isVisible = false
+            // Uzantısı bilinmeyen bir adres aslında HLS olabilir (ör. master.txt);
+            // bir kez HLS olarak yeniden dene.
+            if (!hlsRetryDone && currentMime == null) {
+                hlsRetryDone = true
+                play(currentIndex, MimeTypes.APPLICATION_M3U8)
+                return
+            }
             val detail = error.message?.take(140)?.replace('\n', ' ')?.trim()
             showError(
                 getString(R.string.oynatma_hatasi, error.errorCodeName) +
@@ -1707,8 +1719,16 @@ class PlayerActivity : AppCompatActivity() {
         val selector = DefaultTrackSelector(this)
         trackSelector = selector
         applyTrackPreferences(selector)
+        // Geil/Vavoo streams and /vavoo 302 proxying need a browser-like agent
+        // and cross-protocol redirects; Media3 defaults are not enough.
+        val httpDataSourceFactory = DefaultHttpDataSource.Factory()
+            .setUserAgent("MediaHubMX/2")
+            .setAllowCrossProtocolRedirects(true)
+            .setConnectTimeoutMs(15_000)
+            .setReadTimeoutMs(20_000)
         val exoPlayer = ExoPlayer.Builder(this)
             .setTrackSelector(selector)
+            .setMediaSourceFactory(DefaultMediaSourceFactory(httpDataSourceFactory))
             .build()
             .apply {
             setAudioAttributes(
@@ -1769,7 +1789,7 @@ class PlayerActivity : AppCompatActivity() {
         updateSeekTime()
     }
 
-    private fun play(targetIndex: Int) {
+    private fun play(targetIndex: Int, forceMime: String? = null) {
         val single = externalChannel()
         val list = if (single != null) listOf(single) else PlaylistRepository.channels
         if (list.isEmpty()) {
@@ -1799,7 +1819,10 @@ class PlayerActivity : AppCompatActivity() {
         // Bilinen tüm medya türlerinde doğru kaynak seçilsin. Bilinmeyen
         // uzantılarda MIME zorlanmaz; ExoPlayer içeriği kendi sınar.
         val declaredMime = if (single != null) externalMime else null
-        val mime = declaredMime ?: PlaylistParser.mediaMimeType(channel.url)
+        val mime = forceMime ?: declaredMime ?: PlaylistParser.mediaMimeType(channel.url)
+        currentMime = mime
+        // Zorlanmış MIME ile yapılan deneme tekrar denenmez.
+        hlsRetryDone = forceMime != null
         mime?.takeIf { it.isNotBlank() && !it.contains('*') }
             ?.let { itemBuilder.setMimeType(it) }
 

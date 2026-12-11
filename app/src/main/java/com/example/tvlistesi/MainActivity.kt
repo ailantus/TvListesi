@@ -191,14 +191,16 @@ class MainActivity : AppCompatActivity() {
         if (!handleCastShortcut(intent)) handleViewIntent(intent)
     }
 
-    /** Telegram/Tarayıcı'dan gelen http(s) yayın bağlantısını oynatıcıya devreder. */
+    /** Telegram/Tarayıcı/Liste Sunucu'dan gelen liste veya yayın linki. */
     private fun handleViewIntent(intent: Intent): Boolean {
-        if (intent.action != Intent.ACTION_VIEW) return false
-        val data = intent.data ?: return false
-        val url = data.toString()
-        if (url.substringBefore('?').endsWith(".m3u", ignoreCase = true)) {
-            // M3U liste bağlantısı (ör. film listeleri): tek kanal yerine
-            // tüm listeyi etkin liste olarak yükle.
+        // VIEW: data=Uri; SEND: EXTRA_TEXT and/or EXTRA_STREAM (e.g. Liste Sunucu).
+        if (intent.action != Intent.ACTION_VIEW && intent.action != Intent.ACTION_SEND) return false
+        val url = extractIncomingUrl(intent) ?: return false
+
+        if (isListUrl(url)) {
+            // Liste linki: tek kanal yerine tüm listeyi etkin liste olarak yükle.
+            // Üretilen linkler: http://<ip>:<port>/channels.m3u,
+            // .../channels.json, .../playlist.m3u.
             binding.progress.isVisible = true
             lifecycleScope.launch {
                 val result = withContext(Dispatchers.IO) {
@@ -226,11 +228,13 @@ class MainActivity : AppCompatActivity() {
             }
             return true
         }
+
+        // Tek kanal/yayın linki. Liste Sunucu /vavoo?channel=<id> proxy'si dahil.
         if (PlaylistParser.directChannel(url) == null) return false
 
         // Bağlantıyı olduğu gibi listeye ekle; sunucu adresini değiştirme.
         // Disk yazması ana iş parçacığını yavaşlatmasın diye IO'ya taşınır.
-        val host = data.host
+        val host = runCatching { android.net.Uri.parse(url).host }.getOrNull()
         lifecycleScope.launch {
             val added = withContext(Dispatchers.IO) {
                 PlaylistRepository.addStream(this@MainActivity, url)
@@ -251,6 +255,38 @@ class MainActivity : AppCompatActivity() {
             )
         }
         return true
+    }
+
+    /** Pull a URL out of VIEW data or SEND extras. */
+    private fun extractIncomingUrl(intent: Intent): String? {
+        intent.dataString?.trim()?.takeIf { it.isNotEmpty() }?.let { return it }
+        intent.data?.toString()?.trim()?.takeIf { it.isNotEmpty() }?.let { return it }
+        if (intent.action == Intent.ACTION_SEND) {
+            intent.getStringExtra(Intent.EXTRA_TEXT)?.trim()?.takeIf { it.isNotEmpty() }?.let { return it }
+            intent.getStringExtra(Intent.EXTRA_SUBJECT)?.trim()?.takeIf { it.isNotEmpty() }?.let { return it }
+            @Suppress("DEPRECATION")
+            val stream = intent.extras?.get(Intent.EXTRA_STREAM)
+            when (stream) {
+                is android.net.Uri -> return stream.toString()
+                is CharSequence -> return stream.toString().trim().takeIf { it.isNotEmpty() }
+                is String -> return stream.trim().takeIf { it.isNotEmpty() }
+            }
+        }
+        return null
+    }
+
+    /** List source URL (.m3u/.m3u8 handled separately; JSON lists + generated paths). */
+    private fun isListUrl(url: String): Boolean {
+        val clean = url.trim().substringBefore('#')
+        val path = clean.substringBefore('?')
+        if (path.endsWith(".m3u", ignoreCase = true)) return true
+        if (path.endsWith(".json", ignoreCase = true)) return true
+        // Liste Sunucu / Vavoo outputs
+        if (path.endsWith("/channels.json", ignoreCase = true)) return true
+        if (path.endsWith("/channels.m3u", ignoreCase = true)) return true
+        if (path.endsWith("/playlist.m3u", ignoreCase = true)) return true
+        if (path.endsWith("/channels.m3u8", ignoreCase = true)) return true
+        return false
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
